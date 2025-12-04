@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VR's Appointments</title>
+    <link rel="manifest" href="manifest.webmanifest">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        .header-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .logo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid #1a5276;  /* Darker blue border */
+            box-shadow: 0 4px 20px rgba(26, 82, 118, 0.15);
+            background: #f8f9fa;  /* Light gray background */
+            padding: 5px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .logo:hover {
+            transform: scale(1.03);
+            box-shadow: 0 6px 25px rgba(26, 82, 118, 0.2);
+        }
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .header-text {
+            text-align: center;
+        }
+        
+        .main-nav {
+            display: inline-flex;
+            gap: 16px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: #e8f4f8;
+            box-shadow: 0 2px 8px rgba(26, 82, 118, 0.15);
+        }
+        
+        .nav-link {
+            color: #1a5276;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-size: 0.95rem;
+            transition: background 0.25s ease, color 0.25s ease, transform 0.15s ease;
+        }
+        
+        .nav-link:hover {
+            background: rgba(26, 82, 118, 0.08);
+            transform: translateY(-1px);
+        }
+        
+        .nav-link.active {
+            background: #1a5276;
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(26, 82, 118, 0.3);
+        }
+        .header-text h1 {
+            margin: 0;
+            color: #1a5276;  /* Dark blue to match logo */
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .tagline {
+            color: #5d6d7e;  /* Muted blue-gray */
+            margin-top: 6px;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #f4f7fb;
+            color: #222;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px 16px 40px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+
+        h2 {
+            margin-top: 30px;
+            margin-bottom: 10px;
+        }
+
+        .tagline {
+            text-align: center;
+            color: #555;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 22px 25px;
+            box-shadow: 0 4px 15px rgba(26, 82, 118, 0.08);
+            margin-bottom: 24px;
+            border: 1px solid #e8f4f8;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(26, 82, 118, 0.12);
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input,
+        textarea {
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #ccd4e0;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .btn-row {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        button {
+            border: none;
+            border-radius: 999px;
+            padding: 9px 18px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+        }
+
+        .btn-primary {
+            background: #1a5276;  /* Dark blue */
+            color: #fff;
+            box-shadow: 0 3px 12px rgba(26, 82, 118, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary:hover {
+            background: #154360;  /* Slightly darker blue on hover */
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(26, 82, 118, 0.4);
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #e8f4f8;  /* Light blue-gray */
+            color: #1a5276;  /* Dark blue text */
+            border: 1px solid #d0e3f1;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: #d4e6f1;  /* Slightly darker on hover */
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(26, 82, 118, 0.15);
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+            transform: translateY(-1px);
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 880px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+            .header-container {
+                gap: 10px;
+            }
+            .main-nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        /* Calendar */
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 8px;
+        }
+
+        .calendar-nav button {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        #monthYear {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .calendar {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .calendar thead th {
+            padding: 8px 0;
+            text-align: center;
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        .calendar tbody td {
+            width: 14.28%;
+            height: 60px;
+            text-align: right;
+            vertical-align: top;
+            padding: 4px 6px;
+            border-radius: 10px;
+            position: relative;
+            cursor: default;
+        }
+
+        .calendar tbody td span.day-number {
+            font-size: 0.85rem;
+        }
+
+        .calendar tbody td.empty {
+            background: transparent;
+        }
+
+        .calendar tbody td.today {
+            border: 1px solid #2563eb;
+        }
+
+        .calendar tbody td.has-appointment {
+            background: #dbeafe;
+            border: 1px solid #2563eb;
+        }
+
+        .calendar tbody td.has-appointment::after {
+            content: "";
+            position: absolute;
+            left: 8px;
+            bottom: 6px;
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: #2563eb;
+        }
+
+        /* Appointment list */
+
+        .appointments-list {
+            max-height: 420px;
+            overflow-y: auto;
+        }
+
+        .appointment-item {
+            border-radius: 10px;
+            padding: 10px 12px;
+            border: 1px solid #e5e7eb;
+            margin-bottom: 10px;
+            background: #f9fafb;
+        }
+
+        .appointment-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 10px;
+            margin-bottom: 4px;
+        }
+
+        .appointment-title {
+            font-weight: 600;
+            font-size: 0.98rem;
+        }
+
+        .appointment-datetime {
+            font-size: 0.8rem;
+            color: #4b5563;
+        }
+
+        .appointment-meta {
+            font-size: 0.85rem;
+            color: #374151;
+        }
+
+        .appointment-notes {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .no-appointments {
+            font-size: 0.9rem;
+            color: #6b7280;
+            text-align: center;
+            padding: 12px 4px;
+        }
+
+        .small-pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: #e5e7eb;
+            font-size: 0.75rem;
+            margin-left: 6px;
+        }
+
+        .helper-text {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .file-input {
+            padding: 8px 0;
+            border: none;
+            background: transparent;
+        }
+
+        .brochure-link {
+            display: inline-block;
+            margin-top: 6px;
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .brochure-link:hover {
+            text-decoration: underline;
+        }
+
+        .appointment-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed #e5e7eb;
+            align-items: center;
+        }
+
+        .status-toggle {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-right: auto;
+            font-size: 0.8rem;
+            color: #4b5563;
+        }
+
+        .status-toggle input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .appointment-item {
+            transition: all 0.2s ease;
+        }
+
+        .appointment-item.completed {
+            background-color: #f0fdf4;
+            border-color: #bbf7d0;
+            opacity: 0.9;
+        }
+
+        .appointment-item.completed .appointment-title {
+            text-decoration: line-through;
+            color: #15803d;
+        }
+
+        .appointment-item.completed .appointment-datetime,
+        .appointment-item.completed .appointment-meta,
+        .appointment-item.completed .appointment-notes {
+            opacity: 0.8;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-badge.pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-badge.completed {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .btn-edit, .btn-delete {
+            padding: 4px 12px;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-edit {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .btn-edit:hover {
+            background-color: #bfdbfe;
+        }
+
+        .btn-delete {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .btn-delete:hover {
+            background-color: #fecaca;
+        }
+
+        .btn-cancel-edit {
+            background-color: #f3f4f6;
+            color: #4b5563;
+        }
+
+        .btn-cancel-edit:hover {
+            background-color: #e5e7eb;
+        }
+
+        .edit-mode .btn-edit,
+        .edit-mode .btn-delete,
+        .edit-mode .brochure-link {
+            display: none;
+        }
+
+        .edit-form {
+            display: none;
+            margin-top: 10px;
+        }
+
+        .edit-mode .edit-form {
+            display: block;
+        }
+
+        .edit-form .form-group {
+            margin-bottom: 8px;
+        }
+
+        .edit-form input,
+        .edit-form textarea {
+            width: 100%;
+            padding: 6px 8px;
+            font-size: 0.9rem;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .modal img {
+            max-width: 100%;
+            max-height: 80vh;
+            display: block;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #333;
+        }
+
+        .calendar tbody td.has-appointment {
+            cursor: pointer;
+        }
+
+        .calendar tbody td.highlighted {
+            background-color: #93c5fd;
+            box-shadow: 0 0 0 2px #2563eb;
+        }
+
+        .highlight-hint {
+            font-size: 0.8rem;
+            color: #4b5563;
+            margin-top: 10px;
+            text-align: center;
+            font-style: italic;
+        }
+
+        /* About Section Styles */
+        .about-section {
+            padding: 10px 0;
+        }
+
+        .bio-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .bio-item {
+            display: flex;
+            flex-direction: column;
+            padding: 14px 16px;
+            background: #f8fbfd;
+            border-radius: 10px;
+            border-left: 4px solid #1a5276;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(26, 82, 118, 0.05);
+        }
+        
+        .bio-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 82, 118, 0.1);
+            background: #ffffff;
+        }
+
+        .bio-label {
+            font-size: 0.8rem;
+            color: #5d6d7e;  /* Muted blue-gray */
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .bio-label:before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: #1a5276;
+            border-radius: 50%;
+            opacity: 0.7;
+        }
+
+        .bio-value {
+            font-size: 1rem;
+            color: #2c3e50;  /* Dark blue-gray */
+            font-weight: 500;
+            padding-left: 12px;
+        }
+
+        .bio-value a {
+            color: #2980b9;  /* Bright blue */
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .bio-value a:hover {
+            color: #1a5276;  /* Dark blue */
+            text-decoration: none;
+            transform: translateX(2px);
+        }
+        
+        /* Add icons for better visual hierarchy */
+        .bio-item:nth-child(1) .bio-label:before { background: #27ae60; }  /* Green for Founder */
+        .bio-item:nth-child(2) .bio-label:before { background: #2980b9; }  /* Blue for President */
+        .bio-item:nth-child(3) .bio-label:before { background: #8e44ad; }  /* Purple for Contact */
+        .bio-item:nth-child(4) .bio-label:before { background: #e74c3c; }  /* Red for Instagram */
+        
+        /* Add subtle animation for interactive elements */
+        @keyframes subtlePulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        
+        .bio-item:hover .bio-value a {
+            animation: subtlePulse 1.5s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="header-container">
+            <div class="logo">
+                <img src="images/img11.jpeg" alt="VR Logo" style="width: 100%; height: 100%; object-fit: cover;">
+            </div>
+            <div class="header-text">
+                <h1>VR's Appointments</h1>
+                <div class="tagline">Personal calendar view for all your important events ✨</div>
+            </div>
+            <nav class="main-nav">
+                <a href="index.html" class="nav-link active">Home</a>
+                <a href="about.html" class="nav-link">About</a>
+            </nav>
+        </div>
+
+        <!-- ABOUT SECTION -->
+        <div class="card" style="margin-bottom: 20px;">
+            <div class="about-section">
+                <h2 style="margin-bottom: 15px; color: #2d3748; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px;">About Me</h2>
+                <div class="bio-details">
+                    <div class="bio-item">
+                        <span class="bio-label">Founder</span>
+                        <span class="bio-value">EcoFreak Organization</span>
+                    </div>
+                    <div class="bio-item">
+                        <span class="bio-label">President</span>
+                        <span class="bio-value">Students Wing</span>
+                    </div>
+                    <div class="bio-item">
+                        <span class="bio-label">Contact</span>
+                        <span class="bio-value">
+                            <a href="tel:+918838100516">+91 88381 00516</a>
+                        </span>
+                    </div>
+                    <div class="bio-item">
+                        <span class="bio-label">Instagram</span>
+                        <span class="bio-value">
+                            <a href="https://instagram.com/varoon_vr" target="_blank" rel="noopener noreferrer">@varoon_vr</a>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FORM CARD -->
+        <div class="card">
+            <h2>Add New Appointment</h2>
+            <form id="appointmentForm">
+                <div class="form-group">
+                    <label for="title">Appointment *</label>
+                    <input type="text" id="title" required placeholder="e.g. Wedding Reception" />
+                </div>
+
+                <div class="form-group">
+                    <label for="date">Date *</label>
+                    <input type="date" id="date" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="time">Time</label>
+                    <input type="time" id="time" />
+                </div>
+
+                <div class="form-group">
+                    <label for="venue">Venue</label>
+                    <input type="text" id="venue" placeholder="e.g. VR Mandapam" />
+                </div>
+
+                <div class="form-group">
+                    <label for="invitedBy">Invited By</label>
+                    <input type="text" id="invitedBy" placeholder="e.g. Mr. Ramesh" />
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" placeholder="e.g. 98765 43210" />
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="notes">Notes</label>
+                    <textarea id="notes" placeholder="Any special notes…"></textarea>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="brochure">Brochure/Image (Optional)</label>
+                    <input type="file" id="brochure" accept="image/*" class="file-input" />
+                    <div class="helper-text">Upload an image of the brochure or related document</div>
+                </div>
+
+                <div class="btn-row" style="display: flex; justify-content: flex-end;">
+                    <button type="button" class="btn-secondary" id="clearAllBtn">Clear All</button>
+                    <button type="submit" class="btn-primary" style="margin-left: 8px;">Save</button>
+                </div>
+            </form>
+            <div class="helper-text">* Required fields. All data is stored only in this browser using localStorage.</div>
+        </div>
+
+        <!-- Image Preview Modal -->
+        <div id="imageModal" class="modal">
+            <div class="modal-content">
+                <span class="close-modal">&times;</span>
+                <img id="modalImage" src="" alt="Brochure Preview" />
+            </div>
+        </div>
+
+        <!-- CALENDAR + LIST -->
+        <div class="layout">
+            <!-- CALENDAR CARD -->
+            <div class="card">
+                <div class="calendar-header">
+                    <h2>Calendar View</h2>
+                    <div class="calendar-nav">
+                        <button type="button" class="btn-secondary" id="prevMonthBtn">&lt;</button>
+                        <span id="monthYear"></span>
+                        <button type="button" class="btn-secondary" id="nextMonthBtn">&gt;</button>
+                    </div>
+                </div>
+
+                <table class="calendar">
+                    <thead>
+                        <tr>
+                            <th>Sun</th>
+                            <th>Mon</th>
+                            <th>Tue</th>
+                            <th>Wed</th>
+                            <th>Thu</th>
+                            <th>Fri</th>
+                            <th>Sat</th>
+                        </tr>
+                    </thead>
+                    <tbody id="calendarBody">
+                        <!-- Filled by JS -->
+                    </tbody>
+                </table>
+                <div class="helper-text">Blue dots and highlight show dates with appointments. Click on a date to highlight its appointments below.</div>
+                <div class="highlight-hint" id="highlightHint"></div>
+            </div>
+
+            <!-- Appointments List -->
+            <div class="card">
+                <div class="section-header">
+                    <h2>All Bookings</h2>
+                </div>
+                <div class="filter-buttons" style="margin-bottom: 15px;">
+                    <button id="showAllBtn" class="btn btn-primary">All</button>
+                    <button id="showPendingBtn" class="btn btn-secondary">Pending</button>
+                    <button id="showCompletedBtn" class="btn btn-secondary">Completed</button>
+                </div>
+                <div id="appointmentsContainer" class="appointments-list">
+                    <!-- Filled by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ======= NOTIFICATION SETTINGS =======
+        const NOTIFICATION_TIME_MORNING = 9; // 9 AM
+        const NOTIFICATION_LEAD_DAYS = 1; // 1 day before
+        const NOTIFICATION_PERMISSION_KEY = 'vrNotificationPermission';
+
+        // Request notification permission (only once) on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!('Notification' in window)) return;
+
+            try {
+                const stored = localStorage.getItem(NOTIFICATION_PERMISSION_KEY);
+
+                // If we've already stored a final decision, don't ask again
+                if (stored === 'granted' || stored === 'denied') {
+                    return;
+                }
+
+                // If the browser already has a decision, sync it to localStorage
+                if (Notification.permission === 'granted' || Notification.permission === 'denied') {
+                    localStorage.setItem(NOTIFICATION_PERMISSION_KEY, Notification.permission);
+                    return;
+                }
+
+                // Ask the user once and remember the answer
+                Notification.requestPermission().then((result) => {
+                    if (result === 'granted' || result === 'denied') {
+                        localStorage.setItem(NOTIFICATION_PERMISSION_KEY, result);
+                    }
+                });
+            } catch (e) {
+                console.error('Error handling notification permission', e);
+            }
+        });
+
+        // Function to schedule notifications
+        function scheduleAppointmentNotifications(appt) {
+            if (!('Notification' in window)) return;
+
+            const apptDate = new Date(appt.date);
+            if (isNaN(apptDate.getTime())) return; // Invalid date
+
+            // Schedule notification for one day before
+            const dayBefore = new Date(apptDate);
+            dayBefore.setDate(dayBefore.getDate() - NOTIFICATION_LEAD_DAYS);
+            dayBefore.setHours(NOTIFICATION_TIME_MORNING, 0, 0, 0);
+            
+            // Schedule notification for the morning of the appointment
+            const dayOf = new Date(apptDate);
+            dayOf.setHours(NOTIFICATION_TIME_MORNING, 0, 0, 0);
+
+            // Clear any existing notifications for this appointment
+            clearScheduledNotifications(appt.id);
+
+            // Schedule new notifications
+            scheduleNotification(dayBefore, `Reminder: ${appt.title} is tomorrow!`, appt);
+            if (dayOf > new Date()) { // Only schedule if it's in the future
+                scheduleNotification(dayOf, `Reminder: ${appt.title} is today!`, appt);
+            }
+        }
+
+        function clearScheduledNotifications(appointmentId) {
+            // In a real app, you would clear the scheduled notifications here
+            // For now, we'll just use the Notification API which doesn't support scheduling
+        }
+
+        function scheduleNotification(when, message, appt) {
+            const now = new Date();
+            const delay = when.getTime() - now.getTime();
+            
+            if (delay <= 0) return; // Don't schedule for past times
+
+            setTimeout(() => {
+                if (Notification.permission === 'granted') {
+                    const notification = new Notification('Appointment Reminder', {
+                        body: message,
+                        icon: 'https://cdn-icons-png.flaticon.com/512/3652/3652191.png',
+                        tag: `appt-${appt.id}-${when.getTime()}`
+                    });
+
+                    notification.onclick = function() {
+                        window.focus();
+                        // You could add code here to scroll to this appointment
+                    };
+                }
+            }, delay);
+        }
+
+        // ======= STORAGE =======
+
+        const STORAGE_KEY = "vrAppointments";
+        let appointments = [];
+
+        function loadAppointments() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                appointments = saved ? JSON.parse(saved) : [];
+                if (!Array.isArray(appointments)) appointments = [];
+            } catch (e) {
+                console.error("Error reading from localStorage", e);
+                appointments = [];
+            }
+        }
+
+        function saveAppointments() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appointments));
+        }
+
+        // ======= FORM HANDLING =======
+
+        const form = document.getElementById("appointmentForm");
+        const titleInput = document.getElementById("title");
+        const dateInput = document.getElementById("date");
+        const timeInput = document.getElementById("time");
+        const venueInput = document.getElementById("venue");
+        const invitedByInput = document.getElementById("invitedBy");
+        const phoneInput = document.getElementById("phone");
+        const notesInput = document.getElementById("notes");
+        const brochureInput = document.getElementById("brochure");
+        const clearAllBtn = document.getElementById("clearAllBtn");
+        const modal = document.getElementById("imageModal");
+        const modalImage = document.getElementById("modalImage");
+        const closeModal = document.querySelector(".close-modal");
+        const highlightHint = document.getElementById("highlightHint");
+        let selectedDate = null;
+
+        // Modal functionality
+        closeModal.onclick = function() {
+            modal.style.display = "none";
+        }
+
+        window.onclick = function(event) {
+            if (event.target === modal) {
+                modal.style.display = "none";
+            }
+        }
+
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+
+            const title = titleInput.value.trim();
+            const date = dateInput.value;
+            const time = timeInput.value;
+            const venue = venueInput.value.trim();
+            const invitedBy = invitedByInput.value.trim();
+            const phone = phoneInput.value.trim();
+            const notes = notesInput.value.trim();
+            const brochureFile = brochureInput.files[0];
+            let brochureDataUrl = null;
+
+            if (brochureFile) {
+                // Convert image to base64 for storage
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    brochureDataUrl = e.target.result;
+                    saveAppointment();
+                };
+                reader.readAsDataURL(brochureFile);
+                return; // Will continue in the callback
+            }
+
+            saveAppointment();
+
+            function saveAppointment() {
+                if (!title || !date) {
+                alert("Please fill Appointment and Date.");
+                return;
+            }
+
+                const newAppointment = {
+                    id: Date.now(),
+                    title: titleInput.value.trim(),
+                    date: dateInput.value,
+                    time: timeInput.value,
+                    venue: venueInput.value.trim(),
+                    invitedBy: invitedByInput.value.trim(),
+                    phone: phoneInput.value.trim(),
+                    notes: notesInput.value.trim(),
+                    brochure: brochureDataUrl,
+                    completed: false,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+
+                appointments.push(newAppointment);
+                saveAppointments();
+                renderAppointments();
+                renderCalendar(currentMonth, currentYear);
+
+                // Reset form
+                form.reset();
+                brochureDataUrl = null;
+                brochurePreview.style.display = 'none';
+                
+                // Schedule notifications for this new appointment
+                scheduleAppointmentNotifications(newAppointment);
+            }
+        });
+
+        clearAllBtn.addEventListener("click", () => {
+            if (appointments.length === 0) {
+                alert("No appointments to clear.");
+                return;
+            }
+            const ok = confirm("Are you sure you want to delete ALL appointments?");
+            if (!ok) return;
+            appointments = [];
+            saveAppointments();
+            renderAppointments();
+            renderCalendar(currentMonth, currentYear);
+        });
+
+        // ======= APPOINTMENT FUNCTIONS =======
+
+        function updateAppointment(updatedAppt) {
+            const index = appointments.findIndex(a => a.id === updatedAppt.id);
+            if (index > -1) {
+                appointments[index] = updatedAppt;
+                saveAppointments();
+                
+                // Update the specific appointment item if it exists in the DOM
+                const appointmentItem = document.querySelector(`[data-appointment-id="${updatedAppt.id}"]`);
+                if (appointmentItem) {
+                    updateAppointmentItemStatus(appointmentItem, updatedAppt.completed);
+                } else {
+                    // If item not found, re-render everything
+                    renderAppointments();
+                    renderCalendar(currentMonth, currentYear);
+                }
+            }
+        }
+
+        // ======= APPOINTMENT LIST RENDER =======
+
+        const appointmentsContainer = document.getElementById("appointmentsContainer");
+
+        function formatDateDisplay(isoDate) {
+            // isoDate = "YYYY-MM-DD"
+            if (!isoDate) return "";
+            const [y, m, d] = isoDate.split("-");
+            const dateObj = new Date(Number(y), Number(m) - 1, Number(d));
+            const options = { day: "2-digit", month: "short", year: "numeric" };
+            return dateObj.toLocaleDateString(undefined, options);
+        }
+
+        function renderAppointments() {
+            appointmentsContainer.innerHTML = "";
+
+            if (appointments.length === 0) {
+                const div = document.createElement("div");
+                div.className = "no-appointments";
+                div.textContent = "No appointments yet. Add from the form above.";
+                appointmentsContainer.appendChild(div);
+                return;
+            }
+
+            // Sort by date + time
+            const sorted = [...appointments].sort((a, b) => {
+                const aKey = (a.date || "") + (a.time || "");
+                const bKey = (b.date || "") + (b.time || "");
+                return aKey.localeCompare(bKey);
+            });
+
+            for (const appt of sorted) {
+                const item = document.createElement("div");
+                item.className = "appointment-item";
+
+                const header = document.createElement("div");
+                header.className = "appointment-item-header";
+
+                const titleEl = document.createElement("div");
+                titleEl.className = "appointment-title";
+                titleEl.textContent = appt.title || "Untitled";
+
+                const dateTimeEl = document.createElement("div");
+                dateTimeEl.className = "appointment-datetime";
+                const dateStr = appt.date ? formatDateDisplay(appt.date) : "";
+                const timeStr = appt.time || "";
+                dateTimeEl.textContent = dateStr + (timeStr ? " • " + timeStr : "");
+
+                header.appendChild(titleEl);
+                header.appendChild(dateTimeEl);
+
+                const meta = document.createElement("div");
+                meta.className = "appointment-meta";
+
+                const pieces = [];
+                if (appt.venue) pieces.push("Venue: " + appt.venue);
+                if (appt.invitedBy) pieces.push("Invited by: " + appt.invitedBy);
+                if (appt.phone) pieces.push("Phone: " + appt.phone);
+
+                meta.textContent = pieces.join(" | ");
+
+                const notes = document.createElement("div");
+                notes.className = "appointment-notes";
+                if (appt.notes) {
+                    notes.textContent = "Notes: " + appt.notes;
+                }
+
+                item.appendChild(header);
+                if (pieces.length > 0) item.appendChild(meta);
+                if (appt.notes) item.appendChild(notes);
+
+                // Add brochure link if exists
+                if (appt.brochure) {
+                    const brochureLink = document.createElement('a');
+                    brochureLink.className = 'brochure-link';
+                    brochureLink.textContent = '📎 View Brochure';
+                    brochureLink.onclick = (e) => {
+                        e.preventDefault();
+                        modalImage.src = appt.brochure;
+                        modal.style.display = 'flex';
+                    };
+                    item.appendChild(brochureLink);
+                }
+
+                // Add action buttons
+                const actionsDiv = document.createElement('div');
+                actionsDiv.className = `appointment-actions ${appt.completed ? 'completed' : ''}`;
+                
+                // Add status toggle
+                const statusToggle = document.createElement('label');
+                statusToggle.className = 'status-toggle';
+                statusToggle.innerHTML = `
+                    <input type="checkbox" ${appt.completed ? 'checked' : ''}>
+                    <span>${appt.completed ? 'Completed' : 'Mark as complete'}</span>
+                `;
+                statusToggle.onchange = (e) => {
+                    const isChecked = e.target.checked;
+                    const updatedAppt = { ...appt, completed: isChecked, updatedAt: new Date().toISOString() };
+                    updateAppointment(updatedAppt);
+                };
+                actionsDiv.appendChild(statusToggle);
+
+                // Edit button
+                const editBtn = document.createElement('button');
+                editBtn.className = 'btn-edit';
+                editBtn.textContent = '✏️ Edit';
+                editBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    item.classList.add('edit-mode');
+                };
+                actionsDiv.appendChild(editBtn);
+
+                // Delete button
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'btn-delete';
+                deleteBtn.textContent = '🗑️ Delete';
+                deleteBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    if (confirm('Are you sure you want to delete this appointment?')) {
+                        const index = appointments.findIndex(a => a.id === appt.id);
+                        if (index > -1) {
+                            appointments.splice(index, 1);
+                            saveAppointments();
+                            renderAppointments();
+                            renderCalendar(currentMonth, currentYear);
+                        }
+                    }
+                };
+                actionsDiv.appendChild(deleteBtn);
+
+                // Edit form
+                const editForm = document.createElement('div');
+                editForm.className = 'edit-form';
+                
+                const form = document.createElement('div');
+                form.innerHTML = `
+                    <div class="form-group">
+                        <input type="text" class="edit-title" value="${appt.title || ''}" placeholder="Appointment Title" required>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px;">
+                        <div class="form-group">
+                            <input type="date" class="edit-date" value="${appt.date || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="time" class="edit-time" value="${appt.time || ''}">
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px;">
+                        <div class="form-group">
+                            <input type="text" class="edit-venue" value="${appt.venue || ''}" placeholder="Venue">
+                        </div>
+                        <div class="form-group">
+                            <input type="text" class="edit-invitedBy" value="${appt.invitedBy || ''}" placeholder="Invited By">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <input type="tel" class="edit-phone" value="${appt.phone || ''}" placeholder="Phone Number">
+                    </div>
+                    <div class="form-group">
+                        <textarea class="edit-notes" placeholder="Notes">${appt.notes || ''}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <input type="file" class="edit-brochure" accept="image/*">
+                        <div class="helper-text">Leave empty to keep current brochure</div>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
+                        <button type="button" class="btn-cancel-edit">Cancel</button>
+                        <button type="button" class="btn-primary" style="padding: 4px 12px;">Save Changes</button>
+                    </div>
+                `;
+
+                // Cancel button
+                const cancelBtn = form.querySelector('.btn-cancel-edit');
+                cancelBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    item.classList.remove('edit-mode');
+                };
+
+                // Save button
+                const saveBtn = form.querySelector('.btn-primary');
+                saveBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    
+                    const updatedAppt = {
+                        ...appt,
+                        title: form.querySelector('.edit-title').value.trim(),
+                        date: form.querySelector('.edit-date').value,
+                        time: form.querySelector('.edit-time').value,
+                        venue: form.querySelector('.edit-venue').value.trim(),
+                        invitedBy: form.querySelector('.edit-invitedBy').value.trim(),
+                        phone: form.querySelector('.edit-phone').value.trim(),
+                        notes: form.querySelector('.edit-notes').value.trim(),
+                        completed: form.querySelector('.edit-completed').checked,
+                        updatedAt: new Date().toISOString()
+                    };
+
+                    // Handle brochure update if a new file is selected
+                    const brochureFile = form.querySelector('.edit-brochure').files[0];
+                    if (brochureFile) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            updatedAppt.brochure = e.target.result;
+                            updateAppointment(updatedAppt);
+                        };
+                        reader.readAsDataURL(brochureFile);
+                    } else {
+                        updateAppointment(updatedAppt);
+                    }
+                };
+
+                editForm.appendChild(form);
+                actionsDiv.appendChild(editForm);
+                item.appendChild(actionsDiv);
+
+                // Add data attribute for date filtering
+                item.dataset.appointmentDate = appt.date;
+                item.dataset.appointmentId = appt.id;
+
+                appointmentsContainer.appendChild(item);
+            }
+        }
+
+        // ======= CALENDAR RENDER =======
+
+        const monthYearLabel = document.getElementById("monthYear");
+        const calendarBody = document.getElementById("calendarBody");
+        const prevMonthBtn = document.getElementById("prevMonthBtn");
+        const nextMonthBtn = document.getElementById("nextMonthBtn");
+
+        const monthNames = [
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+        ];
+
+        const today = new Date();
+        let currentMonth = today.getMonth(); // 0-11
+        let currentYear = today.getFullYear();
+
+        function getAppointmentsForDate(isoDate) {
+            return appointments.filter(a => a.date === isoDate);
+        }
+
+        function renderCalendar(month, year) {
+            calendarBody.innerHTML = "";
+
+            const firstDay = new Date(year, month, 1).getDay(); // 0 (Sun) - 6 (Sat)
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            monthYearLabel.textContent = monthNames[month] + " " + year;
+
+            let date = 1;
+            for (let i = 0; i < 6; i++) {
+                const row = document.createElement("tr");
+
+                for (let j = 0; j < 7; j++) {
+                    const cell = document.createElement("td");
+
+                    if (i === 0 && j < firstDay) {
+                        cell.classList.add("empty");
+                    } else if (date > daysInMonth) {
+                        cell.classList.add("empty");
+                    } else {
+                        const span = document.createElement("span");
+                        span.className = "day-number";
+                        span.textContent = date;
+                        cell.appendChild(span);
+
+                        const isoDate =
+                            year.toString().padStart(4, "0") + "-" +
+                            (month + 1).toString().padStart(2, "0") + "-" +
+                            date.toString().padStart(2, "0");
+
+                        const isToday =
+                            date === today.getDate() &&
+                            month === today.getMonth() &&
+                            year === today.getFullYear();
+
+                        if (isToday) {
+                            cell.classList.add("today");
+                        }
+
+                        const apptsForThisDay = getAppointmentsForDate(isoDate);
+                        if (apptsForThisDay.length > 0) {
+                            cell.classList.add("has-appointment");
+                            cell.title = apptsForThisDay.length + " appointment(s) - Click to highlight";
+                            
+                            // Add click handler to highlight appointments on this date
+                            cell.addEventListener('click', () => {
+                                // Remove highlight from all appointments and cells
+                                document.querySelectorAll('.appointment-item').forEach(el => {
+                                    el.style.opacity = '1';
+                                });
+                                document.querySelectorAll('.calendar tbody td').forEach(el => {
+                                    el.classList.remove('highlighted');
+                                });
+                                
+                                // Highlight the clicked cell
+                                cell.classList.add('highlighted');
+                                
+                                // Highlight appointments on this date
+                                const apptItems = document.querySelectorAll('.appointment-item');
+                                let hasAppointments = false;
+                                
+                                apptItems.forEach(item => {
+                                    if (item.dataset.appointmentDate === isoDate) {
+                                        item.style.opacity = '1';
+                                        item.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                                        hasAppointments = true;
+                                    } else {
+                                        item.style.opacity = '0.5';
+                                    }
+                                });
+                                
+                                // Update hint text
+                                if (hasAppointments) {
+                                    const dateObj = new Date(isoDate);
+                                    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                                    highlightHint.textContent = `Showing appointments for ${dateObj.toLocaleDateString(undefined, options)}`;
+                                } else {
+                                    highlightHint.textContent = 'No appointments for this date';
+                                }
+                                
+                                selectedDate = isoDate;
+                            });
+                        }
+
+                        date++;
+                    }
+
+                    row.appendChild(cell);
+                }
+
+                calendarBody.appendChild(row);
+
+                if (date > daysInMonth) {
+                    break;
+                }
+            }
+        }
+
+        prevMonthBtn.addEventListener("click", () => {
+            currentMonth--;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            renderCalendar(currentMonth, currentYear);
+        });
+
+        nextMonthBtn.addEventListener("click", () => {
+            currentMonth++;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            renderCalendar(currentMonth, currentYear);
+        });
+
+        // ======= FILTER FUNCTIONALITY =======
+
+        const showAllBtn = document.getElementById('showAllBtn');
+        const showPendingBtn = document.getElementById('showPendingBtn');
+        const showCompletedBtn = document.getElementById('showCompletedBtn');
+        let currentFilter = 'all';
+
+        function filterAppointments(filter) {
+            currentFilter = filter;
+            const items = document.querySelectorAll('.appointment-item');
+            
+            items.forEach(item => {
+                const isCompleted = item.classList.contains('completed');
+                
+                if (filter === 'all') {
+                    item.style.display = ''; // Show all appointments
+                } else if (filter === 'pending') {
+                    item.style.display = isCompleted ? 'none' : ''; // Show only pending
+                } else if (filter === 'completed') {
+                    item.style.display = isCompleted ? '' : 'none'; // Show only completed
+                }
+            });
+
+            // Update active button state in the filter-buttons section
+            const filterSection = document.querySelector('.filter-buttons');
+            if (filterSection) {
+                const buttons = filterSection.querySelectorAll('button');
+                buttons.forEach(btn => {
+                    const btnFilter = btn.getAttribute('data-filter');
+                    if (btnFilter === filter) {
+                        btn.classList.remove('btn-secondary');
+                        btn.classList.add('btn-primary');
+                    } else {
+                        btn.classList.remove('btn-primary');
+                        btn.classList.add('btn-secondary');
+                    }
+                });
+            }
+        }
+
+        showAllBtn.onclick = () => filterAppointments('all');
+        showPendingBtn.onclick = () => filterAppointments('pending');
+        showCompletedBtn.onclick = () => filterAppointments('completed');
+
+        // ======= INITIAL LOAD =======
+
+        // Schedule notifications for all future appointments on page load
+        loadAppointments();
+        appointments.forEach(appt => {
+            if (!appt.completed) {
+                scheduleAppointmentNotifications(appt);
+            }
+        });
+
+        // Initialize with today's date in the date picker
+        const todayFormatted = today.toISOString().split('T')[0];
+        dateInput.value = todayFormatted;
+        dateInput.min = todayFormatted; // Prevent selecting past dates
+
+        // Initial render
+        renderAppointments();
+        renderCalendar(currentMonth, currentYear);
+        
+        // Set up filter button click handlers
+        document.querySelectorAll('.filter-buttons button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const filter = btn.getAttribute('data-filter');
+                if (filter) {
+                    filterAppointments(filter);
+                }
+            });
+        });
+        
+        // Add click handler for clear filter button
+        highlightHint.onclick = function() {
+            if (selectedDate) {
+                document.querySelectorAll('.appointment-item').forEach(el => {
+                    el.style.opacity = '1';
+                });
+                document.querySelectorAll('.calendar tbody td').forEach(el => {
+                    el.classList.remove('highlighted');
+                });
+                highlightHint.textContent = '';
+                selectedDate = null;
+            }
+        };
+    </script>
+</body>
+</html>
